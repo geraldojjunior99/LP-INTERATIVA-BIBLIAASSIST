@@ -1,0 +1,1440 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BibliaAssist — Inteligência Teológica para o Ministério</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800;900&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&display=swap" rel="stylesheet">
+<style>
+/* ─── RESET & VARS ─────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; font-size: 16px; }
+
+:root {
+  --p: #8B5CF6;
+  --pd: #7C3AED;
+  --mg: #C026D3;
+  --bl: #3B82F6;
+  --bg: #0B001A;
+  --bg2: #0F1117;
+  --bg3: #130B2E;
+  --wh: #F9FAFB;
+  --gl: #94A3B8;
+  --gm: #64748B;
+  --gb: #1E293B;
+  --grad: linear-gradient(135deg, #C026D3, #7C3AED 50%, #3B82F6);
+  --grad-h: linear-gradient(90deg, #C026D3, #7C3AED 50%, #3B82F6);
+  --shadow: 0 0 60px rgba(124,58,237,0.25);
+  --r: 16px;
+  --r-sm: 10px;
+  --r-lg: 24px;
+  --r-xl: 32px;
+}
+
+body {
+  font-family: 'Sora', sans-serif;
+  background: var(--bg);
+  color: var(--wh);
+  overflow-x: hidden;
+  line-height: 1.6;
+}
+
+/* ─── CURSOR ───────────────────────────────────────────────────────────── */
+#cur { width:10px;height:10px;background:var(--p);border-radius:50%;position:fixed;pointer-events:none;z-index:9999;transition:transform .2s;mix-blend-mode:difference; }
+#curR { width:32px;height:32px;border:1.5px solid var(--p);border-radius:50%;position:fixed;pointer-events:none;z-index:9998;opacity:.5;transition:none; }
+
+/* ─── PARTÍCULAS ───────────────────────────────────────────────────────── */
+#particles { position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden; }
+.particle {
+  position:absolute;
+  width:2px;height:2px;
+  background:var(--p);
+  border-radius:50%;
+  opacity:0;
+  animation: float var(--dur, 8s) var(--del, 0s) infinite ease-in-out;
+}
+@keyframes float {
+  0% { opacity:0; transform:translateY(100vh) scale(0); }
+  10% { opacity:.6; }
+  90% { opacity:.2; }
+  100% { opacity:0; transform:translateY(-10vh) scale(1); }
+}
+
+/* ─── ORBS ─────────────────────────────────────────────────────────────── */
+.orb {
+  position:fixed;border-radius:50%;filter:blur(90px);
+  pointer-events:none;z-index:0;animation:orbFloat 12s ease-in-out infinite alternate;
+}
+.o1 { width:600px;height:600px;background:rgba(192,38,211,.07);top:-150px;right:-150px; }
+.o2 { width:500px;height:500px;background:rgba(59,130,246,.05);bottom:-150px;left:-150px;animation-delay:-4s; }
+.o3 { width:400px;height:400px;background:rgba(124,58,237,.06);top:40%;left:30%;animation-delay:-8s; }
+@keyframes orbFloat {
+  from { transform:translateY(0) scale(1); }
+  to { transform:translateY(-40px) scale(1.05); }
+}
+
+/* ─── NAV ──────────────────────────────────────────────────────────────── */
+nav {
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:18px 56px;
+  background:rgba(11,0,26,.6);
+  backdrop-filter:blur(24px);
+  border-bottom:1px solid rgba(139,92,246,.12);
+  transition:all .3s;
+}
+.nlogo { display:flex;align-items:center;gap:12px;text-decoration:none; }
+.nico {
+  width:36px;height:36px;border-radius:10px;
+  background:var(--grad);
+  display:flex;align-items:center;justify-content:center;position:relative;
+}
+.nico::after { content:'';position:absolute;inset:3px;background:var(--bg);border-radius:7px; }
+.ncross { position:relative;z-index:2;width:14px;height:14px; }
+.ncross::before,.ncross::after { content:'';position:absolute;background:white;border-radius:2px; }
+.ncross::before { width:2.5px;height:100%;left:50%;transform:translateX(-50%); }
+.ncross::after { width:100%;height:2.5px;top:38%;transform:translateY(-50%); }
+.nname { font-size:15px;font-weight:700;color:var(--wh); }
+.nlinks { display:flex;gap:28px;list-style:none; }
+.nlinks a { color:var(--gl);text-decoration:none;font-size:14px;font-weight:500;transition:color .2s; }
+.nlinks a:hover { color:var(--wh); }
+.ncta {
+  background:var(--grad);
+  color:white!important;padding:10px 24px;border-radius:var(--r-sm);
+  font-weight:700!important;font-size:14px!important;
+  transition:opacity .2s,transform .2s!important;
+  box-shadow:0 0 30px rgba(124,58,237,.3);
+}
+.ncta:hover { opacity:.9;transform:translateY(-1px); }
+
+/* ─── LAYOUT ───────────────────────────────────────────────────────────── */
+section { position:relative;z-index:1; }
+.inner { max-width:1160px;margin:0 auto;padding:0 48px; }
+.sec-label {
+  display:inline-block;
+  font-size:11px;font-weight:700;color:var(--p);
+  letter-spacing:2.5px;text-transform:uppercase;margin-bottom:14px;
+}
+.sec-title {
+  font-size:clamp(34px,5vw,56px);font-weight:800;
+  line-height:1.08;letter-spacing:-2px;margin-bottom:14px;
+}
+.sec-sub { font-size:17px;color:var(--gl);max-width:560px;line-height:1.75;margin-bottom:56px; }
+.grad-text {
+  background:var(--grad);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+
+/* ─── REVEAL ───────────────────────────────────────────────────────────── */
+.rv { opacity:0;transform:translateY(36px);transition:all .8s cubic-bezier(.16,1,.3,1); }
+.rv.on { opacity:1;transform:translateY(0); }
+.rv2 { opacity:0;transform:translateY(36px);transition:all .8s cubic-bezier(.16,1,.3,1) .12s; }
+.rv2.on { opacity:1;transform:translateY(0); }
+.rv3 { opacity:0;transform:translateY(36px);transition:all .8s cubic-bezier(.16,1,.3,1) .24s; }
+.rv3.on { opacity:1;transform:translateY(0); }
+
+/* ─── CARD BASE ────────────────────────────────────────────────────────── */
+.card {
+  background:rgba(255,255,255,.03);
+  border:1px solid rgba(139,92,246,.15);
+  border-radius:var(--r-lg);
+  padding:28px;
+  transition:all .4s cubic-bezier(.16,1,.3,1);
+  position:relative;overflow:hidden;
+}
+.card::before {
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(139,92,246,.08),transparent);
+  opacity:0;transition:opacity .4s;
+}
+.card:hover { transform:translateY(-5px);border-color:rgba(139,92,246,.4);box-shadow:0 24px 64px rgba(124,58,237,.15); }
+.card:hover::before { opacity:1; }
+
+/* ─── BUTTONS ──────────────────────────────────────────────────────────── */
+.btn {
+  display:inline-flex;align-items:center;gap:8px;
+  padding:15px 34px;border-radius:var(--r);
+  font-size:15px;font-weight:700;font-family:'Sora',sans-serif;
+  text-decoration:none;cursor:pointer;border:none;
+  transition:all .3s ease;
+}
+.btn-p {
+  background:var(--grad);color:white;
+  box-shadow:0 0 40px rgba(124,58,237,.35);
+}
+.btn-p:hover { transform:translateY(-2px);box-shadow:0 0 60px rgba(124,58,237,.55); }
+.btn-o {
+  background:transparent;color:var(--gl);
+  border:1px solid var(--gb);
+}
+.btn-o:hover { color:var(--wh);border-color:rgba(139,92,246,.5);background:rgba(139,92,246,.06); }
+
+/* ════════════════════════════════════════════════════════════════════════
+   HERO
+════════════════════════════════════════════════════════════════════════ */
+.hero {
+  min-height:100vh;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  text-align:center;padding:130px 48px 80px;
+}
+.hero-badge {
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(139,92,246,.1);border:1px solid rgba(139,92,246,.28);
+  border-radius:100px;padding:8px 22px;
+  font-size:12px;font-weight:600;color:var(--p);
+  letter-spacing:1.5px;text-transform:uppercase;
+  margin-bottom:36px;
+  animation:fdDown .8s ease both;
+}
+.bdot { width:6px;height:6px;background:var(--p);border-radius:50%;animation:blink 2s infinite; }
+@keyframes blink { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.4;transform:scale(.8)} }
+
+.hero h1 {
+  font-size:clamp(48px,8vw,94px);font-weight:900;
+  line-height:1.01;letter-spacing:-3px;margin-bottom:12px;
+  animation:fdUp .9s ease .1s both;
+}
+.hero h2 {
+  font-size:clamp(22px,4vw,38px);font-weight:400;
+  color:var(--gl);line-height:1.4;
+  font-family:'Crimson Pro',serif;font-style:italic;
+  margin-bottom:36px;
+  animation:fdUp 1s ease .18s both;
+}
+.hero-sub {
+  font-size:17px;color:var(--gl);max-width:540px;line-height:1.75;
+  margin:0 auto 48px;
+  animation:fdUp 1s ease .26s both;
+}
+.hero-btns {
+  display:flex;gap:16px;justify-content:center;flex-wrap:wrap;
+  margin-bottom:72px;
+  animation:fdUp 1s ease .34s both;
+}
+.hero-metrics {
+  display:flex;gap:56px;justify-content:center;flex-wrap:wrap;
+  animation:fdUp 1s ease .42s both;
+}
+.hm { display:flex;flex-direction:column;align-items:center;gap:4px; }
+.hm-v {
+  font-size:34px;font-weight:800;
+  background:var(--grad);-webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;background-clip:text;
+}
+.hm-l { font-size:12px;color:var(--gm);font-weight:500; }
+
+@keyframes fdDown { from{opacity:0;transform:translateY(-20px)} to{opacity:1;transform:translateY(0)} }
+@keyframes fdUp   { from{opacity:0;transform:translateY(28px)}  to{opacity:1;transform:translateY(0)} }
+
+/* ════════════════════════════════════════════════════════════════════════
+   DENOM STRIP
+════════════════════════════════════════════════════════════════════════ */
+.denom {
+  padding:28px 48px;
+  border-top:1px solid rgba(139,92,246,.1);
+  border-bottom:1px solid rgba(139,92,246,.1);
+  text-align:center;
+}
+.denom p { font-size:11px;color:var(--gm);letter-spacing:2.5px;text-transform:uppercase;margin-bottom:18px; }
+.denom-list { display:flex;gap:40px;justify-content:center;flex-wrap:wrap; }
+.denom-list span {
+  font-size:13px;font-weight:600;color:rgba(148,163,184,.35);
+  letter-spacing:1px;text-transform:uppercase;
+  transition:color .3s;cursor:default;
+}
+.denom-list span:hover { color:var(--gl); }
+
+/* ════════════════════════════════════════════════════════════════════════
+   PROBLEMA / DOR
+════════════════════════════════════════════════════════════════════════ */
+.pain { padding:120px 0;background:rgba(11,0,26,.5); }
+.pain-grid {
+  display:grid;grid-template-columns:1fr 1fr;gap:64px;
+  align-items:center;
+}
+.pain-list { display:flex;flex-direction:column;gap:16px; }
+.pain-item {
+  display:flex;align-items:flex-start;gap:16px;
+  padding:20px 24px;
+  background:rgba(192,38,211,.06);
+  border:1px solid rgba(192,38,211,.18);
+  border-radius:var(--r);
+}
+.pain-icon { font-size:22px;flex-shrink:0;margin-top:2px; }
+.pain-item h4 { font-size:15px;font-weight:700;margin-bottom:4px; }
+.pain-item p { font-size:13px;color:var(--gl);line-height:1.6; }
+
+.pain-quote {
+  background:rgba(124,58,237,.1);
+  border:1px solid rgba(124,58,237,.25);
+  border-radius:var(--r-xl);
+  padding:40px;
+  position:relative;
+}
+.pain-quote::before {
+  content:'"';
+  position:absolute;top:-20px;left:28px;
+  font-size:120px;color:var(--pd);opacity:.25;
+  font-family:'Crimson Pro',serif;line-height:1;
+}
+.pain-quote blockquote {
+  font-family:'Crimson Pro',serif;font-size:22px;
+  line-height:1.7;color:var(--wh);font-style:italic;
+  margin-bottom:20px;
+}
+.pain-quote cite { font-size:13px;color:var(--p);font-weight:700;font-style:normal; }
+
+/* ════════════════════════════════════════════════════════════════════════
+   ANTES VS DEPOIS
+════════════════════════════════════════════════════════════════════════ */
+.compare { padding:120px 0; }
+.compare-grid {
+  display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:64px;
+}
+.compare-col {
+  border-radius:var(--r-xl);padding:36px;
+  position:relative;overflow:hidden;
+}
+.compare-col.before {
+  background:rgba(192,38,211,.06);
+  border:1px solid rgba(192,38,211,.2);
+}
+.compare-col.after {
+  background:rgba(124,58,237,.1);
+  border:1.5px solid rgba(139,92,246,.5);
+  box-shadow:var(--shadow);
+}
+.compare-label {
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;
+  padding:6px 16px;border-radius:100px;margin-bottom:24px;
+}
+.compare-col.before .compare-label { background:rgba(192,38,211,.15);color:#F472B6; }
+.compare-col.after .compare-label { background:rgba(139,92,246,.2);color:var(--p); }
+.compare-item {
+  display:flex;align-items:flex-start;gap:12px;
+  padding:12px 0;
+  border-bottom:1px solid rgba(255,255,255,.05);
+  font-size:14px;line-height:1.6;
+}
+.compare-item:last-child { border-bottom:none; }
+.compare-item .ci { flex-shrink:0;font-size:16px;margin-top:1px; }
+.compare-col.before .compare-item { color:var(--gl); }
+.compare-col.after .compare-item { color:var(--wh); }
+
+/* ════════════════════════════════════════════════════════════════════════
+   5 PILARES
+════════════════════════════════════════════════════════════════════════ */
+.pillars { padding:120px 0;background:rgba(11,0,26,.6); }
+.pillars-grid {
+  display:grid;grid-template-columns:repeat(5,1fr);gap:16px;
+  margin-top:64px;
+}
+.pillar {
+  background:rgba(255,255,255,.03);
+  border:1px solid rgba(139,92,246,.14);
+  border-radius:var(--r-lg);
+  padding:28px 20px;
+  text-align:center;
+  transition:all .4s;
+  cursor:pointer;
+}
+.pillar:hover { transform:translateY(-6px);border-color:rgba(139,92,246,.4);box-shadow:0 20px 50px rgba(124,58,237,.15); }
+.pillar-icon { font-size:32px;margin-bottom:16px; }
+.pillar h3 { font-size:14px;font-weight:700;margin-bottom:8px; }
+.pillar p { font-size:12px;color:var(--gl);line-height:1.6; }
+.pillar-num {
+  display:inline-flex;align-items:center;justify-content:center;
+  width:28px;height:28px;border-radius:50%;
+  background:var(--grad);
+  font-size:12px;font-weight:800;color:white;
+  margin:0 auto 12px;
+}
+
+/* ════════════════════════════════════════════════════════════════════════
+   SABADO / COMO FUNCIONA
+════════════════════════════════════════════════════════════════════════ */
+.saturday { padding:120px 0; }
+.saturday-grid {
+  display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center;
+  margin-top:64px;
+}
+.steps-list { display:flex;flex-direction:column;gap:0; }
+.step-item {
+  display:flex;gap:20px;padding:24px 0;
+  border-bottom:1px solid rgba(139,92,246,.1);
+  position:relative;
+}
+.step-item:last-child { border-bottom:none; }
+.step-num {
+  width:44px;height:44px;border-radius:14px;flex-shrink:0;
+  background:var(--grad);
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;font-weight:800;color:white;
+}
+.step-item h4 { font-size:16px;font-weight:700;margin-bottom:6px; }
+.step-item p { font-size:13px;color:var(--gl);line-height:1.6; }
+
+/* Demo window */
+.demo-win {
+  background:rgba(11,0,26,.9);
+  border:1px solid rgba(139,92,246,.25);
+  border-radius:var(--r-xl);
+  overflow:hidden;
+  box-shadow:0 40px 120px rgba(0,0,0,.6),0 0 0 1px rgba(139,92,246,.1);
+}
+.dwin-bar {
+  background:rgba(124,58,237,.1);
+  border-bottom:1px solid rgba(139,92,246,.15);
+  padding:14px 20px;
+  display:flex;align-items:center;gap:10px;
+}
+.ddots { display:flex;gap:5px; }
+.ddot { width:9px;height:9px;border-radius:50%; }
+.ddot:nth-child(1){background:#FF5F57}
+.ddot:nth-child(2){background:#FFBD2E}
+.ddot:nth-child(3){background:#28CA41}
+.durl {
+  flex:1;background:rgba(255,255,255,.05);border-radius:6px;
+  padding:5px 14px;font-size:11px;color:var(--gm);font-family:monospace;
+}
+.dwin-body { padding:28px; }
+.dfield {
+  background:rgba(255,255,255,.04);border:1px solid rgba(139,92,246,.2);
+  border-radius:var(--r-sm);padding:12px 16px;
+  font-size:13px;color:var(--wh);margin-bottom:12px;
+  display:flex;align-items:center;gap:10px;
+}
+.dfield span { color:var(--gm); }
+.dbtn {
+  width:100%;padding:13px;border-radius:var(--r-sm);
+  background:var(--grad);border:none;color:white;
+  font-size:14px;font-weight:700;font-family:'Sora',sans-serif;
+  cursor:pointer;transition:all .3s;margin-bottom:20px;
+}
+.dbtn:hover { opacity:.9;transform:translateY(-1px); }
+.dout {
+  background:rgba(255,255,255,.03);border:1px solid rgba(139,92,246,.15);
+  border-radius:var(--r);padding:20px;
+}
+.dout-head {
+  display:flex;align-items:center;gap:8px;
+  margin-bottom:14px;padding-bottom:12px;
+  border-bottom:1px solid rgba(139,92,246,.1);
+}
+.dout-dot { width:7px;height:7px;background:#28CA41;border-radius:50%;animation:blink 2s infinite; }
+.dout-title { font-size:12px;font-weight:700;color:var(--p); }
+.dout-text {
+  font-family:'Crimson Pro',serif;font-size:14px;line-height:1.8;color:var(--gl);
+}
+.dout-text strong { color:var(--wh); }
+.dout-text .gr { color:var(--p);font-style:italic; }
+
+/* ════════════════════════════════════════════════════════════════════════
+   TRADUÇÃO / IA ORIGINAL
+════════════════════════════════════════════════════════════════════════ */
+.original { padding:120px 0;background:rgba(11,0,26,.5); }
+.original-inner { display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center; }
+.greek-card {
+  background:rgba(124,58,237,.08);
+  border:1px solid rgba(139,92,246,.25);
+  border-radius:var(--r-xl);padding:36px;
+}
+.greek-word {
+  font-size:52px;font-weight:800;
+  background:var(--grad);-webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;background-clip:text;
+  font-family:'Crimson Pro',serif;margin-bottom:8px;
+}
+.greek-trans { font-size:16px;color:var(--gl);margin-bottom:20px;font-style:italic; }
+.greek-def {
+  font-size:14px;line-height:1.7;color:var(--wh);
+  background:rgba(0,0,0,.3);border-radius:var(--r-sm);padding:16px;
+  margin-bottom:20px;
+}
+.greek-refs { display:flex;gap:8px;flex-wrap:wrap; }
+.greek-ref {
+  font-size:11px;font-weight:600;color:var(--p);
+  background:rgba(139,92,246,.12);
+  border:1px solid rgba(139,92,246,.25);
+  border-radius:100px;padding:4px 12px;
+}
+.orig-features { display:flex;flex-direction:column;gap:16px; }
+.orig-feat {
+  display:flex;align-items:flex-start;gap:16px;
+  padding:20px;
+  background:rgba(255,255,255,.03);
+  border:1px solid rgba(139,92,246,.14);
+  border-radius:var(--r);
+  transition:all .3s;
+}
+.orig-feat:hover { border-color:rgba(139,92,246,.35);transform:translateX(4px); }
+.orig-icon { font-size:24px;flex-shrink:0; }
+.orig-feat h4 { font-size:15px;font-weight:700;margin-bottom:4px; }
+.orig-feat p { font-size:13px;color:var(--gl);line-height:1.6; }
+
+/* ════════════════════════════════════════════════════════════════════════
+   TEÓLOGOS
+════════════════════════════════════════════════════════════════════════ */
+.theol { padding:120px 0; }
+.theol-grid { display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-top:64px; }
+.tc {
+  background:rgba(255,255,255,.03);
+  border:1px solid rgba(139,92,246,.12);
+  border-radius:var(--r-xl);padding:28px;
+  text-align:center;transition:all .4s;
+}
+.tc:hover { transform:translateY(-6px);border-color:rgba(139,92,246,.35);box-shadow:0 20px 50px rgba(124,58,237,.12); }
+.tc-av {
+  width:72px;height:72px;border-radius:50%;
+  background:var(--grad);
+  margin:0 auto 16px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:28px;font-weight:800;color:white;
+}
+.tc-name { font-size:16px;font-weight:700;margin-bottom:4px; }
+.tc-dates { font-size:12px;color:var(--gm);margin-bottom:12px; }
+.tc-desc { font-size:13px;color:var(--gl);line-height:1.6; }
+.tc-quote {
+  margin-top:16px;padding-top:16px;
+  border-top:1px solid rgba(139,92,246,.12);
+  font-family:'Crimson Pro',serif;font-style:italic;
+  font-size:13px;color:var(--p);line-height:1.6;
+}
+
+/* ════════════════════════════════════════════════════════════════════════
+   NÃO SUBSTITUI / CONFIANÇA
+════════════════════════════════════════════════════════════════════════ */
+.trust { padding:120px 0;background:rgba(11,0,26,.6); }
+.trust-inner { display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center; }
+.trust-manifesto {
+  background:rgba(124,58,237,.08);
+  border:1px solid rgba(139,92,246,.2);
+  border-radius:var(--r-xl);padding:40px;
+}
+.trust-manifesto h3 {
+  font-size:22px;font-weight:800;margin-bottom:20px;line-height:1.3;
+}
+.trust-manifesto p {
+  font-size:15px;color:var(--gl);line-height:1.8;margin-bottom:16px;
+}
+.trust-manifesto strong { color:var(--wh); }
+.trust-list { display:flex;flex-direction:column;gap:14px; }
+.trust-item {
+  display:flex;align-items:flex-start;gap:14px;
+  padding:18px;
+  background:rgba(255,255,255,.03);
+  border:1px solid rgba(139,92,246,.12);
+  border-radius:var(--r);transition:all .3s;
+}
+.trust-item:hover { border-color:rgba(139,92,246,.3);transform:translateX(4px); }
+.ti-icon { font-size:20px;flex-shrink:0;margin-top:2px; }
+.trust-item h4 { font-size:14px;font-weight:700;margin-bottom:4px; }
+.trust-item p { font-size:13px;color:var(--gl);line-height:1.6; }
+
+/* ════════════════════════════════════════════════════════════════════════
+   MENOS MARKETING, MAIS EXEGESE
+════════════════════════════════════════════════════════════════════════ */
+.exegese { padding:120px 0; }
+.exeg-grid { display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:64px; }
+.exeg-card {
+  background:rgba(255,255,255,.03);
+  border:1px solid rgba(139,92,246,.14);
+  border-radius:var(--r-xl);padding:32px;
+  transition:all .4s;
+}
+.exeg-card:hover { transform:translateY(-5px);border-color:rgba(139,92,246,.38); }
+.exeg-num {
+  font-size:48px;font-weight:900;
+  background:var(--grad);-webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;background-clip:text;
+  line-height:1;margin-bottom:16px;
+}
+.exeg-card h3 { font-size:18px;font-weight:700;margin-bottom:10px; }
+.exeg-card p { font-size:14px;color:var(--gl);line-height:1.7; }
+
+/* ════════════════════════════════════════════════════════════════════════
+   CONTEÚDO APOIO PASTORAL / BLOG
+════════════════════════════════════════════════════════════════════════ */
+.blog { padding:120px 0;background:rgba(11,0,26,.5); }
+.blog-grid { display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:64px; }
+.blog-card {
+  background:rgba(255,255,255,.03);
+  border:1px solid rgba(139,92,246,.12);
+  border-radius:var(--r-xl);overflow:hidden;
+  transition:all .4s;cursor:pointer;
+}
+.blog-card:hover { transform:translateY(-5px);border-color:rgba(139,92,246,.35); }
+.blog-thumb {
+  height:180px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:48px;position:relative;overflow:hidden;
+}
+.blog-thumb::after {
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(to bottom,transparent,rgba(11,0,26,.8));
+}
+.blog-body { padding:24px; }
+.blog-tag {
+  font-size:11px;font-weight:700;color:var(--p);
+  letter-spacing:1.5px;text-transform:uppercase;margin-bottom:10px;
+}
+.blog-card h3 { font-size:17px;font-weight:700;line-height:1.4;margin-bottom:10px; }
+.blog-card p { font-size:13px;color:var(--gl);line-height:1.6; }
+
+/* ════════════════════════════════════════════════════════════════════════
+   DEPOIMENTOS
+════════════════════════════════════════════════════════════════════════ */
+.tests { padding:120px 0; }
+.tests-grid { display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:64px; }
+.test-c {
+  background:rgba(255,255,255,.03);
+  border:1px solid rgba(139,92,246,.12);
+  border-radius:var(--r-xl);padding:32px;transition:all .4s;
+}
+.test-c:hover { border-color:rgba(139,92,246,.3);transform:translateY(-4px); }
+.test-stars { color:var(--mg);font-size:14px;letter-spacing:2px;margin-bottom:16px; }
+.test-q {
+  font-family:'Crimson Pro',serif;font-size:18px;
+  line-height:1.7;color:var(--wh);font-style:italic;margin-bottom:24px;
+}
+.test-auth { display:flex;align-items:center;gap:12px; }
+.test-av {
+  width:44px;height:44px;border-radius:50%;
+  background:var(--grad);
+  display:flex;align-items:center;justify-content:center;
+  font-weight:700;font-size:16px;flex-shrink:0;
+}
+.test-name { font-size:14px;font-weight:700; }
+.test-role { font-size:12px;color:var(--gm); }
+
+/* ════════════════════════════════════════════════════════════════════════
+   PLANOS
+════════════════════════════════════════════════════════════════════════ */
+.plans { padding:120px 0;background:rgba(11,0,26,.6); }
+.plans-grid {
+  display:grid;grid-template-columns:repeat(3,1fr);gap:20px;
+  margin-top:64px;max-width:1000px;margin-left:auto;margin-right:auto;
+}
+.plan {
+  background:rgba(255,255,255,.03);
+  border:1px solid rgba(139,92,246,.14);
+  border-radius:var(--r-xl);padding:36px;
+  position:relative;transition:all .4s;
+}
+.plan.hot {
+  background:rgba(124,58,237,.1);
+  border:1.5px solid rgba(139,92,246,.5);
+  transform:scale(1.03);
+  box-shadow:var(--shadow);
+}
+.plan-badge {
+  position:absolute;top:-16px;left:50%;transform:translateX(-50%);
+  background:var(--grad);padding:6px 22px;border-radius:100px;
+  font-size:11px;font-weight:700;color:white;letter-spacing:1px;white-space:nowrap;
+}
+.plan-tag { font-size:11px;color:var(--gm);font-weight:600;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:10px; }
+.plan-name { font-size:22px;font-weight:800;margin-bottom:20px; }
+.plan-price { font-size:44px;font-weight:800;margin-bottom:4px; }
+.plan-price span { font-size:16px;font-weight:400;color:var(--gm); }
+.plan-sub { font-size:13px;color:var(--gm);margin-bottom:28px; }
+.plan-div { height:1px;background:rgba(139,92,246,.12);margin-bottom:24px; }
+.plan-feats { display:flex;flex-direction:column;gap:12px;margin-bottom:32px; }
+.pf { display:flex;align-items:flex-start;gap:10px;font-size:14px;color:var(--gl); }
+.pfc { color:var(--p);font-weight:700;flex-shrink:0;margin-top:1px; }
+.plan-btn {
+  width:100%;padding:14px;border-radius:var(--r);
+  font-size:15px;font-weight:700;font-family:'Sora',sans-serif;
+  cursor:pointer;border:none;text-decoration:none;display:block;text-align:center;transition:all .3s;
+}
+.plan-btn.pp { background:var(--grad);color:white;box-shadow:0 0 30px rgba(124,58,237,.3); }
+.plan-btn.pp:hover { transform:translateY(-2px);box-shadow:0 0 50px rgba(124,58,237,.5); }
+.plan-btn.ps { background:rgba(255,255,255,.05);color:var(--gl);border:1px solid rgba(139,92,246,.2); }
+.plan-btn.ps:hover { background:rgba(255,255,255,.08);color:var(--wh); }
+
+/* ════════════════════════════════════════════════════════════════════════
+   NEWSLETTER
+════════════════════════════════════════════════════════════════════════ */
+.newsletter { padding:80px 0; }
+.newsletter-inner {
+  background:var(--grad);
+  border-radius:var(--r-xl);padding:56px 64px;
+  display:grid;grid-template-columns:1fr 1fr;gap:48px;
+  align-items:center;
+  position:relative;overflow:hidden;
+}
+.newsletter-inner::before {
+  content:'';position:absolute;inset:0;
+  background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+}
+.nl-left { position:relative;z-index:1; }
+.nl-left p { font-size:13px;font-weight:600;color:rgba(255,255,255,.7);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:10px; }
+.nl-left h2 { font-size:32px;font-weight:800;color:white;line-height:1.2;margin-bottom:10px; }
+.nl-left span { font-size:14px;color:rgba(255,255,255,.75); }
+.nl-form { position:relative;z-index:1;display:flex;flex-direction:column;gap:14px; }
+.nl-input {
+  padding:15px 20px;border-radius:var(--r);border:none;
+  background:rgba(255,255,255,.15);
+  backdrop-filter:blur(10px);
+  color:white;font-size:15px;font-family:'Sora',sans-serif;
+  outline:none;transition:background .3s;
+}
+.nl-input::placeholder { color:rgba(255,255,255,.5); }
+.nl-input:focus { background:rgba(255,255,255,.22); }
+.nl-submit {
+  padding:15px;border-radius:var(--r);border:none;
+  background:rgba(255,255,255,.2);
+  backdrop-filter:blur(10px);
+  color:white;font-size:15px;font-weight:700;
+  font-family:'Sora',sans-serif;cursor:pointer;transition:all .3s;
+}
+.nl-submit:hover { background:rgba(255,255,255,.3);transform:translateY(-1px); }
+
+/* ════════════════════════════════════════════════════════════════════════
+   CTA FINAL
+════════════════════════════════════════════════════════════════════════ */
+.final { padding:140px 0;text-align:center; }
+.final h2 { font-size:clamp(44px,7vw,80px);font-weight:900;line-height:1.02;letter-spacing:-3px;margin-bottom:24px; }
+.final p { font-size:18px;color:var(--gl);line-height:1.7;max-width:540px;margin:0 auto 48px; }
+.final-btns { display:flex;gap:16px;justify-content:center;flex-wrap:wrap; }
+
+/* ════════════════════════════════════════════════════════════════════════
+   FOOTER
+════════════════════════════════════════════════════════════════════════ */
+footer {
+  padding:48px 56px;
+  border-top:1px solid rgba(139,92,246,.1);
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:24px;
+}
+.fl { display:flex;flex-direction:column;gap:6px; }
+.fc { font-size:13px;color:var(--gm); }
+.flinks { display:flex;gap:24px;flex-wrap:wrap; }
+.flinks a { font-size:13px;color:var(--gm);text-decoration:none;transition:color .2s; }
+.flinks a:hover { color:var(--wh); }
+
+/* ─── RESPONSIVE ───────────────────────────────────────────────────────── */
+@media(max-width:900px){
+  nav { padding:16px 24px; }
+  .nlinks { display:none; }
+  .inner { padding:0 24px; }
+  .hero { padding:110px 24px 60px; }
+  .hero h1 { letter-spacing:-1.5px; }
+  .hero-metrics { gap:28px; }
+  .pain-grid,.compare-grid,.saturday-grid,.original-inner,.trust-inner,.newsletter-inner { grid-template-columns:1fr; }
+  .pillars-grid { grid-template-columns:repeat(2,1fr); }
+  .theol-grid,.exeg-grid,.blog-grid,.tests-grid,.plans-grid { grid-template-columns:1fr; }
+  .plan.hot { transform:scale(1); }
+  .newsletter-inner { padding:36px 28px; }
+  footer { flex-direction:column;align-items:flex-start;padding:36px 24px; }
+}
+</style>
+</head>
+<body>
+
+<div id="cur"></div>
+<div id="curR"></div>
+<div id="particles"></div>
+<div class="orb o1"></div>
+<div class="orb o2"></div>
+<div class="orb o3"></div>
+
+<!-- ── NAV ── -->
+<nav id="nav">
+  <a href="#" class="nlogo">
+    <div class="nico"><div class="ncross"></div></div>
+    <span class="nname">BibliaAssist</span>
+  </a>
+  <ul class="nlinks">
+    <li><a href="#problema">O Problema</a></li>
+    <li><a href="#funciona">Como Funciona</a></li>
+    <li><a href="#teologos">Teólogos</a></li>
+    <li><a href="#planos">Planos</a></li>
+    <li><a href="https://bibliaassist.com" class="ncta">Começar Grátis</a></li>
+  </ul>
+</nav>
+
+<!-- ══ HERO ══ -->
+<section class="hero">
+  <div class="hero-badge"><div class="bdot"></div>Inteligência Teológica para o Ministério</div>
+  <h1>
+    <span class="grad-text">Sábado à noite</span><br>sem dormir?
+  </h1>
+  <h2>Chega de sobrecarga ministerial.</h2>
+  <p class="hero-sub">Elimine a exaustão da preparação e foque no que importa: o cuidado com as almas. IA com rigor teológico clássico para o líder moderno.</p>
+  <div class="hero-btns">
+    <a href="https://bibliaassist.com" class="btn btn-p">✦ Começar Agora — É Grátis</a>
+    <a href="#funciona" class="btn btn-o">Ver como funciona →</a>
+  </div>
+  <div class="hero-metrics">
+    <div class="hm"><span class="hm-v">~8h</span><span class="hm-l">economizadas/semana</span></div>
+    <div class="hm"><span class="hm-v">2.4k+</span><span class="hm-l">artigos teológicos</span></div>
+    <div class="hm"><span class="hm-v">100%</span><span class="hm-l">ortodoxia garantida</span></div>
+    <div class="hm"><span class="hm-v">30min</span><span class="hm-l">por sermão</span></div>
+  </div>
+</section>
+
+<!-- ── DENOMINAÇÕES ── -->
+<div class="denom rv">
+  <p>Aprovado por líderes de diversas tradições</p>
+  <div class="denom-list">
+    <span>Batista</span><span>Presbiteriana</span><span>Metodista</span>
+    <span>Assembleia</span><span>Congregacional</span><span>Seminário</span>
+  </div>
+</div>
+
+<!-- ══ PROBLEMA ══ -->
+<section class="pain" id="problema">
+  <div class="inner">
+    <div class="pain-grid">
+      <div>
+        <span class="sec-label rv">O Problema Real</span>
+        <h2 class="sec-title rv">Por que Deus mesmo o enviou ao pastoreio — e o mundo quer que você não durma.</h2>
+        <div class="pain-list">
+          <div class="pain-item rv">
+            <span class="pain-icon">📚</span>
+            <div>
+              <h4>Dedicação Longa de Estudo Bíblico</h4>
+              <p>Comentários de referência custam centenas de reais. A pesquisa exegética consome horas que você não tem.</p>
+            </div>
+          </div>
+          <div class="pain-item rv2">
+            <span class="pain-icon">⏰</span>
+            <div>
+              <h4>Tempo Roubado da Família</h4>
+              <p>O sábado à noite virou sinônimo de estresse. A família espera, a mensagem não sai, o cansaço aumenta.</p>
+            </div>
+          </div>
+          <div class="pain-item rv3">
+            <span class="pain-icon">😓</span>
+            <div>
+              <h4>Burnout Ministerial Silencioso</h4>
+              <p>A exaustão da preparação operacional rouba energia que deveria estar na oração e no cuidado pastoral.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="rv2">
+        <div class="pain-quote">
+          <blockquote>"A tecnologia organiza os dados, o pastor organiza a vida da ovelha."</blockquote>
+          <cite>— Filosofia BibliaAssist</cite>
+        </div>
+        <div style="margin-top:20px;padding:24px;background:rgba(139,92,246,.08);border:1px solid rgba(139,92,246,.2);border-radius:16px;">
+          <p style="font-size:13px;color:var(--gl);line-height:1.7;">O BibliaAssist nasceu para <strong style="color:var(--wh)">libertar horas preciosas</strong> para que você faça o que nenhuma IA consegue: orar com uma ovelha machucada, ungir, encarnar. A IA cuida da pesquisa. Você cuida das almas.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ ANTES VS DEPOIS ══ -->
+<section class="compare">
+  <div class="inner">
+    <span class="sec-label rv">Transformação Real</span>
+    <h2 class="sec-title rv">Antes do BibliaAssist <span class="grad-text">vs</span> Depois do BibliaAssist</h2>
+    <div class="compare-grid">
+      <div class="compare-col before rv">
+        <div class="compare-label">❌ Antes — Preparação Estressante</div>
+        <div class="compare-item"><span class="ci">😩</span>8 a 12 horas de pesquisa toda semana</div>
+        <div class="compare-item"><span class="ci">💸</span>Comentários bíblicos caros e difíceis de acessar</div>
+        <div class="compare-item"><span class="ci">😴</span>Sábado à noite sem dormir, mensagem pela metade</div>
+        <div class="compare-item"><span class="ci">📚</span>Difícil integrar teólogos clássicos rapidamente</div>
+        <div class="compare-item"><span class="ci">🌀</span>Exegese do grego/hebraico exige anos de estudo</div>
+        <div class="compare-item"><span class="ci">👨‍👩‍👧</span>Família em segundo plano nos fins de semana</div>
+      </div>
+      <div class="compare-col after rv2">
+        <div class="compare-label">✅ Depois — Ministério Frutífero</div>
+        <div class="compare-item"><span class="ci">⚡</span>Esboço completo em 30 minutos ou menos</div>
+        <div class="compare-item"><span class="ci">📖</span>Acesso imediato a comentários e obras clássicas</div>
+        <div class="compare-item"><span class="ci">😊</span>Sábado descansado, família presente, mensagem pronta</div>
+        <div class="compare-item"><span class="ci">✝️</span>Calvino, Spurgeon e Lloyd-Jones integrados ao esboço</div>
+        <div class="compare-item"><span class="ci">🔬</span>Exegese do original em 1 clique, com contexto histórico</div>
+        <div class="compare-item"><span class="ci">❤️</span>Mais tempo para o que realmente importa</div>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:40px" class="rv">
+      <a href="https://bibliaassist.com" class="btn btn-p">Quero essa transformação →</a>
+    </div>
+  </div>
+</section>
+
+<!-- ══ 5 PILARES ══ -->
+<section class="pillars" id="pilares">
+  <div class="inner">
+    <span class="sec-label rv">Fundamentos</span>
+    <h2 class="sec-title rv">Os 5 Pilares da Confiança<br>Pastoral do BibliaAssist</h2>
+    <p class="sec-sub rv">Construídos para que você possa usar com confiança, sem medo de comprometer a integridade da sua mensagem.</p>
+    <div class="pillars-grid">
+      <div class="pillar rv">
+        <div class="pillar-num">1</div>
+        <div class="pillar-icon">🛡️</div>
+        <h3>Ortodoxia Garantida</h3>
+        <p>Filtros teológicos que respeitam as grandes confissões históricas da fé protestante clássica.</p>
+      </div>
+      <div class="pillar rv">
+        <div class="pillar-num">2</div>
+        <div class="pillar-icon">🔍</div>
+        <h3>Lente Exegética Real</h3>
+        <p>Análise palavra por palavra no idioma original com transliteração e contexto histórico-cultural.</p>
+      </div>
+      <div class="pillar rv">
+        <div class="pillar-num">3</div>
+        <div class="pillar-icon">📚</div>
+        <h3>Citações Clássicas</h3>
+        <p>Calvino, Spurgeon, Lloyd-Jones e Agostinho integrados automaticamente ao seu esboço.</p>
+      </div>
+      <div class="pillar rv">
+        <div class="pillar-num">4</div>
+        <div class="pillar-icon">🙏</div>
+        <h3>IA como Copiloto</h3>
+        <p>A ferramenta serve o pregador — nunca o substitui. O Espírito Santo é insubstituível.</p>
+      </div>
+      <div class="pillar rv">
+        <div class="pillar-num">5</div>
+        <div class="pillar-icon">🇧🇷</div>
+        <h3>Feito para o Brasil</h3>
+        <p>Em português, para a realidade das igrejas brasileiras, com preços acessíveis a todos os contextos.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ COMO FUNCIONA / SÁBADO ══ -->
+<section class="saturday" id="funciona">
+  <div class="inner">
+    <span class="sec-label rv">Como Funciona</span>
+    <h2 class="sec-title rv">Como Poupar Seu<br><span class="grad-text">Sábado de Estudo</span></h2>
+    <p class="sec-sub rv">4 passos simples que transformam 8 horas em 30 minutos.</p>
+    <div class="saturday-grid">
+      <div class="steps-list">
+        <div class="step-item rv">
+          <div class="step-num">1</div>
+          <div>
+            <h4>Acesse o Laboratório Teológico</h4>
+            <p>No menu principal do BibliaAssist, clique em "Laboratório". Interface limpa, sem distração.</p>
+          </div>
+        </div>
+        <div class="step-item rv2">
+          <div class="step-num">2</div>
+          <div>
+            <h4>Digite o Texto Bíblico</h4>
+            <p>Insira a referência e o tema. Ex: João 15:5 — A Videira e os Ramos. Escolha o tipo: expositivo, temático ou textual.</p>
+          </div>
+        </div>
+        <div class="step-item rv3">
+          <div class="step-num">3</div>
+          <div>
+            <h4>Gere o Esboço Teológico</h4>
+            <p>A IA analisa o original, consulta os teólogos clássicos e entrega exegese, pontos e aplicação em segundos.</p>
+          </div>
+        </div>
+        <div class="step-item rv">
+          <div class="step-num">4</div>
+          <div>
+            <h4>Personalize e Exporte</h4>
+            <p>Revise, adicione suas reflexões, exporte em PDF ou Slides. Mensagem pronta para o púlpito.</p>
+          </div>
+        </div>
+      </div>
+      <div class="rv2">
+        <div class="demo-win">
+          <div class="dwin-bar">
+            <div class="ddots"><div class="ddot"></div><div class="ddot"></div><div class="ddot"></div></div>
+            <div class="durl">bibliaassist.com/laboratorio</div>
+          </div>
+          <div class="dwin-body">
+            <div class="dfield">📖 <span>João 15:5 — A Videira e os Ramos</span></div>
+            <div class="dfield">🎯 <span>Sermão Expositivo</span></div>
+            <button class="dbtn" onclick="runDemo()">✦ Gerar Esboço Teológico</button>
+            <div class="dout">
+              <div class="dout-head">
+                <div class="dout-dot"></div>
+                <span class="dout-title" id="demoStatus">Esboço gerado — João 15:5</span>
+              </div>
+              <div class="dout-text" id="demoOut">
+                <strong>I. A Declaração do Cristo (v.5a)</strong><br>
+                <span class="gr">Egō eimi hē ámpelos</span> — Calvino: <em>"Cristo é a videira da qual os ramos recebem seiva e vida."</em><br><br>
+                <strong>II. A Condição da Frutificação (v.5b)</strong><br>
+                Spurgeon: <em>"Permanecer em Cristo não é um ato único, mas uma postura permanente da alma."</em>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ TRADUÇÃO / ORIGINAL ══ -->
+<section class="original">
+  <div class="inner">
+    <div class="original-inner">
+      <div class="rv">
+        <div class="greek-card">
+          <div class="greek-word">μένω</div>
+          <div class="greek-trans">ménō — "permanecer, habitar, abiding"</div>
+          <div class="greek-def">
+            Verbo grego que aparece 11 vezes em João 15. Indica não apenas uma presença momentânea, mas uma habitação contínua e estável — uma union mística com Cristo que sustenta toda frutificação espiritual.
+          </div>
+          <div class="greek-refs">
+            <span class="greek-ref">João 15:4</span>
+            <span class="greek-ref">João 15:5</span>
+            <span class="greek-ref">João 15:7</span>
+            <span class="greek-ref">1 João 2:6</span>
+          </div>
+        </div>
+      </div>
+      <div>
+        <span class="sec-label rv">Exegese em 1 Clique</span>
+        <h2 class="sec-title rv">Tradução e IA no<br><span class="grad-text">Original em 1 Clique</span></h2>
+        <p class="sec-sub rv" style="margin-bottom:32px">Acesse o significado dos termos no grego e hebraico sem precisar ser teólogo acadêmico.</p>
+        <div class="orig-features">
+          <div class="orig-feat rv">
+            <span class="orig-icon">🔤</span>
+            <div>
+              <h4>Grego e Hebraico Original</h4>
+              <p>Análise automática dos termos no idioma bíblico original com transliteração e significado contextual.</p>
+            </div>
+          </div>
+          <div class="orig-feat rv2">
+            <span class="orig-icon">📜</span>
+            <div>
+              <h4>Contexto Histórico</h4>
+              <p>Situação cultural, geográfica e histórica de cada texto para aplicação hermenêutica correta.</p>
+            </div>
+          </div>
+          <div class="orig-feat rv3">
+            <span class="orig-icon">🔗</span>
+            <div>
+              <h4>Referências Cruzadas</h4>
+              <p>Passagens paralelas e correlacionadas automaticamente identificadas para enriquecer o esboço.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ TEÓLOGOS ══ -->
+<section class="theol" id="teologos">
+  <div class="inner">
+    <span class="sec-label rv">Nossos Teólogos</span>
+    <h2 class="sec-title rv">Adeus, Sobrecarga Homilética.<br><span class="grad-text">Os gigantes da fé a seu serviço.</span></h2>
+    <p class="sec-sub rv">O BibliaAssist integra o pensamento dos maiores teólogos da história ao seu processo de preparação.</p>
+    <div class="theol-grid">
+      <div class="tc rv">
+        <div class="tc-av">C</div>
+        <div class="tc-name">João Calvino</div>
+        <div class="tc-dates">1509 — 1564</div>
+        <div class="tc-desc">Teólogo reformado, autor das Institutas. Referência em soberania divina, hermenêutica e exegese sistemática.</div>
+        <div class="tc-quote">"A Escritura é a escola do Espírito Santo."</div>
+      </div>
+      <div class="tc rv2" style="--grad:linear-gradient(135deg,#C026D3,#7C3AED)">
+        <div class="tc-av" style="background:linear-gradient(135deg,#C026D3,#7C3AED)">S</div>
+        <div class="tc-name">C. H. Spurgeon</div>
+        <div class="tc-dates">1834 — 1892</div>
+        <div class="tc-desc">O Príncipe dos Pregadores. 3.500+ sermões expositivos — a maior referência em homilética prática da história.</div>
+        <div class="tc-quote">"Pregue Cristo sempre e em todos os lugares."</div>
+      </div>
+      <div class="tc rv3" style="--grad:linear-gradient(135deg,#3B82F6,#7C3AED)">
+        <div class="tc-av" style="background:linear-gradient(135deg,#3B82F6,#7C3AED)">L</div>
+        <div class="tc-name">D. M. Lloyd-Jones</div>
+        <div class="tc-dates">1899 — 1981</div>
+        <div class="tc-desc">Pregador galês, autor da série sobre Romanos. Sua abordagem une rigor acadêmico e fervor pastoral.</div>
+        <div class="tc-quote">"A pregação é teologia em chamas."</div>
+      </div>
+      <div class="tc rv" style="--grad:linear-gradient(135deg,#C026D3,#3B82F6)">
+        <div class="tc-av" style="background:linear-gradient(135deg,#C026D3,#3B82F6)">A</div>
+        <div class="tc-name">Agostinho</div>
+        <div class="tc-dates">354 — 430</div>
+        <div class="tc-desc">Bispo de Hipona e pai da teologia ocidental. Sua obra sobre graça moldou o pensamento cristão por séculos.</div>
+        <div class="tc-quote">"Nosso coração está inquieto até repousar em Ti."</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ CONFIANÇA / NÃO SUBSTITUI ══ -->
+<section class="trust" id="confianca">
+  <div class="inner">
+    <div class="trust-inner">
+      <div class="rv">
+        <span class="sec-label">Transparência Total</span>
+        <h2 class="sec-title" style="margin-bottom:24px">O BibliaAssist não substitui o papel do pregador.</h2>
+        <div class="trust-manifesto">
+          <h3>Uma ferramenta honesta para servos honestos.</h3>
+          <p>Acreditamos que <strong>a IA é um copiloto, nunca um piloto.</strong> Nenhum algoritmo pode orar com uma ovelha machucada, ungir, ou encarnar a Palavra na vida de uma congregação.</p>
+          <p>O BibliaAssist foi construído para <strong>libertar horas de pesquisa operacional</strong> para que você, pastor, tenha mais tempo para o que realmente faz diferença: a oração, o estudo devocional pessoal e o cuidado das almas.</p>
+          <p>Use com discernimento. Revise sempre. E lembre-se: <strong>o Espírito Santo é insubstituível.</strong></p>
+        </div>
+      </div>
+      <div class="trust-list">
+        <div class="trust-item rv">
+          <span class="ti-icon">🙏</span>
+          <div>
+            <h4>A Oração é Insubstituível</h4>
+            <p>Nenhuma IA substitui a dependência do Espírito Santo na preparação e na pregação.</p>
+          </div>
+        </div>
+        <div class="trust-item rv2">
+          <span class="ti-icon">📖</span>
+          <div>
+            <h4>O Texto Sempre no Centro</h4>
+            <p>Toda geração parte da Escritura. A IA serve o texto, nunca o substitui ou distorce.</p>
+          </div>
+        </div>
+        <div class="trust-item rv3">
+          <span class="ti-icon">🛡️</span>
+          <div>
+            <h4>Filtros de Ortodoxia Ativos</h4>
+            <p>Respostas alinhadas com as confissões históricas da fé evangélica e reformada.</p>
+          </div>
+        </div>
+        <div class="trust-item rv">
+          <span class="ti-icon">⚖️</span>
+          <div>
+            <h4>Transparência no Uso de IA</h4>
+            <p>Somos abertos sobre como a tecnologia funciona. Sem promessas exageradas, sem "caixa preta".</p>
+          </div>
+        </div>
+        <div class="trust-item rv2">
+          <span class="ti-icon">🎓</span>
+          <div>
+            <h4>Não Substitui a Formação</h4>
+            <p>O BibliaAssist complementa — mas nunca substitui — o estudo teológico sério e consistente.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ MENOS MARKETING, MAIS EXEGESE ══ -->
+<section class="exegese">
+  <div class="inner">
+    <span class="sec-label rv">Números Reais</span>
+    <h2 class="sec-title rv">Menos Alegações de Marketing,<br><span class="grad-text">Mais Exegese.</span></h2>
+    <p class="sec-sub rv">Dados concretos sobre o impacto do BibliaAssist no ministério de pastores e líderes.</p>
+    <div class="exeg-grid">
+      <div class="exeg-card rv">
+        <div class="exeg-num">~8h</div>
+        <h3>Economizadas por Semana</h3>
+        <p>Em média, pastores que usam o BibliaAssist economizam 8 horas semanais na preparação de sermões — tempo devolvido à família e à oração.</p>
+      </div>
+      <div class="exeg-card rv2">
+        <div class="exeg-num">2.4k+</div>
+        <h3>Artigos Teológicos</h3>
+        <p>Uma biblioteca crescente de conteúdo especializado em pregação, exegese, hermenêutica e saúde ministerial, gratuito para todos os usuários.</p>
+      </div>
+      <div class="exeg-card rv3">
+        <div class="exeg-num">30s</div>
+        <h3>Para Gerar um Esboço</h3>
+        <p>Da digitação do texto bíblico à entrega do esboço completo com exegese, citações e aplicação pastoral. Tudo em menos de 30 segundos.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ ALINHAMENTO COM SUA TRADIÇÃO ══ -->
+<section class="pillars" style="background:none;padding:80px 0">
+  <div class="inner">
+    <span class="sec-label rv">Para Todas as Tradições</span>
+    <h2 class="sec-title rv">Alinhamento com<br><span class="grad-text">Sua Tradição</span></h2>
+    <p class="sec-sub rv">O BibliaAssist respeita a diversidade dentro da ortodoxia cristã histórica.</p>
+    <div class="pillars-grid" style="grid-template-columns:repeat(3,1fr)">
+      <div class="pillar rv" style="grid-column:span 1">
+        <div class="pillar-icon">⛪</div>
+        <h3>Tradição Batista</h3>
+        <p>Ênfase na autoridade suprema da Bíblia, batismo de crentes e autonomia congregacional.</p>
+      </div>
+      <div class="pillar rv2">
+        <div class="pillar-icon">🏛️</div>
+        <h3>Tradição Reformada</h3>
+        <p>Soberania de Deus, graça irresistível e governo presbiterial. Forte herança calvinista.</p>
+      </div>
+      <div class="pillar rv3">
+        <div class="pillar-icon">🕊️</div>
+        <h3>Tradição Wesleyana</h3>
+        <p>Ênfase na santificação progressiva, missão social e experiência transformadora da graça.</p>
+      </div>
+      <div class="pillar rv">
+        <div class="pillar-icon">🔥</div>
+        <h3>Tradição Pentecostal</h3>
+        <p>Dons do Espírito Santo, evangelismo fervoroso e experiência sobrenatural com Deus.</p>
+      </div>
+      <div class="pillar rv2">
+        <div class="pillar-icon">📖</div>
+        <h3>Tradição Congregacional</h3>
+        <p>Autonomia local, forte herança reformada e compromisso com a Palavra pregada.</p>
+      </div>
+      <div class="pillar rv3">
+        <div class="pillar-icon">🎓</div>
+        <h3>Contexto Acadêmico</h3>
+        <p>Seminários e institutos teológicos — ferramenta de auxílio para formação ministerial sólida.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ BLOG / CONTEÚDO DE APOIO ══ -->
+<section class="blog">
+  <div class="inner">
+    <span class="sec-label rv">Conteúdo Gratuito</span>
+    <h2 class="sec-title rv">Conteúdo de Apoio Pastoral</h2>
+    <p class="sec-sub rv">Artigos de alta densidade para equipar pastores e líderes, disponíveis gratuitamente para todos.</p>
+    <div class="blog-grid">
+      <div class="blog-card rv">
+        <div class="blog-thumb" style="background:linear-gradient(135deg,#0B001A,#1a0033)">📖</div>
+        <div class="blog-body">
+          <div class="blog-tag">Exegese</div>
+          <h3>Como Estudar a Bíblia de Forma Profunda: Guia Completo para 2026</h3>
+          <p>O Método Exegético das 4 Camadas — Observação, Contextualização, Correlação e Aplicação.</p>
+        </div>
+      </div>
+      <div class="blog-card rv2">
+        <div class="blog-thumb" style="background:linear-gradient(135deg,#0B001A,#001a33)">🎤</div>
+        <div class="blog-body">
+          <div class="blog-tag">Homilética</div>
+          <h3>Como Preparar Sermões Expositivos: O Guia Definitivo para Pregadores</h3>
+          <p>Metodologia completa de exegese, hermenêutica e estrutura homilética para o pregador moderno.</p>
+        </div>
+      </div>
+      <div class="blog-card rv3">
+        <div class="blog-thumb" style="background:linear-gradient(135deg,#0B001A,#1a001a)">🤖</div>
+        <div class="blog-body">
+          <div class="blog-tag">IA & Igreja</div>
+          <h3>Teologia e Inteligência Artificial: Ética, Riscos e Oportunidades para a Igreja</h3>
+          <p>Uma análise ética e pragmática do uso das tecnologias digitais no estudo e na pregação.</p>
+        </div>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:40px" class="rv">
+      <a href="https://bibliaassist.com/#/blog" class="btn btn-o">Ver todos os artigos →</a>
+    </div>
+  </div>
+</section>
+
+<!-- ══ DEPOIMENTOS ══ -->
+<section class="tests">
+  <div class="inner">
+    <span class="sec-label rv">Depoimentos</span>
+    <h2 class="sec-title rv">O que os líderes<br>estão dizendo.</h2>
+    <div class="tests-grid">
+      <div class="test-c rv">
+        <div class="test-stars">★★★★★</div>
+        <p class="test-q">"Passei anos gastando meu fim de semana inteiro preparando sermões. Com o BibliaAssist, faço isso em 30 minutos — com mais profundidade do que antes. Incrível."</p>
+        <div class="test-auth">
+          <div class="test-av">M</div>
+          <div><div class="test-name">Pr. Marcos Silva</div><div class="test-role">Pastor Titular — Igreja Batista Central</div></div>
+        </div>
+      </div>
+      <div class="test-c rv2">
+        <div class="test-stars">★★★★★</div>
+        <p class="test-q">"A análise do grego original me impressionou. Encontrei nuances em textos que pregei por anos e nunca havia percebido. Ferramenta absolutamente indispensável."</p>
+        <div class="test-auth">
+          <div class="test-av" style="background:linear-gradient(135deg,#C026D3,#7C3AED)">A</div>
+          <div><div class="test-name">Líd. Ana Paula</div><div class="test-role">Líder de Célula — Igreja Presbiteriana</div></div>
+        </div>
+      </div>
+      <div class="test-c rv3">
+        <div class="test-stars">★★★★★</div>
+        <p class="test-q">"O Plano Ministério transformou como nossa equipe prepara os cultos. Todos os nossos cinco pastores usam e os resultados são visíveis na qualidade da pregação."</p>
+        <div class="test-auth">
+          <div class="test-av" style="background:linear-gradient(135deg,#3B82F6,#7C3AED)">L</div>
+          <div><div class="test-name">Mín. Lucas J.</div><div class="test-role">Ministro — Assembleia de Deus</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ PLANOS ══ -->
+<section class="plans" id="planos">
+  <div class="inner">
+    <span class="sec-label rv" style="display:block;text-align:center">Planos e Preços</span>
+    <h2 class="sec-title rv" style="text-align:center">Comece grátis.<br>Evolua quando quiser.</h2>
+    <p class="sec-sub rv" style="text-align:center;margin-left:auto;margin-right:auto">Sem fidelidade. Cancele a qualquer momento.</p>
+    <div class="plans-grid">
+      <div class="plan rv">
+        <div class="plan-tag">Ideal para começar</div>
+        <div class="plan-name">Plano Semente</div>
+        <div class="plan-price">Grátis <span>para sempre</span></div>
+        <div class="plan-sub">Sem cartão de crédito necessário</div>
+        <div class="plan-div"></div>
+        <div class="plan-feats">
+          <div class="pf"><span class="pfc">✓</span>5 gerações de conteúdo por mês</div>
+          <div class="pf"><span class="pfc">✓</span>Acesso às ferramentas básicas</div>
+          <div class="pf"><span class="pfc">✓</span>Biblioteca de inspiração</div>
+          <div class="pf"><span class="pfc">✓</span>Blog teológico completo</div>
+          <div class="pf"><span class="pfc">✓</span>Criação de quizzes (até 5 perguntas)</div>
+        </div>
+        <a href="https://bibliaassist.com" class="plan-btn ps">Começar Grátis</a>
+      </div>
+      <div class="plan hot rv2">
+        <div class="plan-badge">⭐ Mais Popular</div>
+        <div class="plan-tag" style="color:var(--p)">Para líderes ativos</div>
+        <div class="plan-name">BibliaAssist PRO</div>
+        <div class="plan-price">R$29<span>,90/mês</span></div>
+        <div class="plan-sub">ou R$287,04/ano — economize 20%</div>
+        <div class="plan-div"></div>
+        <div class="plan-feats">
+          <div class="pf"><span class="pfc">✓</span>Gerações de conteúdo ilimitadas</div>
+          <div class="pf"><span class="pfc">✓</span>Exegese profunda (grego e hebraico)</div>
+          <div class="pf"><span class="pfc">✓</span>Refinamento interativo com IA</div>
+          <div class="pf"><span class="pfc">✓</span>Biblioteca de Comentários PRO</div>
+          <div class="pf"><span class="pfc">✓</span>Exportação PDF e Slides</div>
+          <div class="pf"><span class="pfc">✓</span>Suporte prioritário via WhatsApp</div>
+          <div class="pf"><span class="pfc">✓</span>Comunidade VIP de líderes</div>
+        </div>
+        <a href="https://www.asaas.com/c/840iml8sy6lxbud7" class="plan-btn pp">Assinar PRO Agora</a>
+      </div>
+      <div class="plan rv3">
+        <div class="plan-tag">Para igrejas e equipes</div>
+        <div class="plan-name">Plano Ministério</div>
+        <div class="plan-price">R$49<span>,90/mês</span></div>
+        <div class="plan-sub">ou R$479,04/ano — economize 20%</div>
+        <div class="plan-div"></div>
+        <div class="plan-feats">
+          <div class="pf"><span class="pfc">✓</span>Tudo do Plano PRO</div>
+          <div class="pf"><span class="pfc">✓</span>Licença para até 5 líderes</div>
+          <div class="pf"><span class="pfc">✓</span>Biblioteca compartilhada da equipe</div>
+          <div class="pf"><span class="pfc">✓</span>Gestão de sermões corporativa</div>
+          <div class="pf"><span class="pfc">✓</span>Webinar trimestral exclusivo</div>
+        </div>
+        <a href="https://www.asaas.com/c/gev9xmr98a7v1qst" class="plan-btn ps">Assinar Ministério</a>
+      </div>
+    </div>
+    <p style="text-align:center;font-size:13px;color:var(--gm);margin-top:24px" class="rv">
+      ✓ Cancelamento a qualquer momento &nbsp;•&nbsp; ✓ Sem fidelidade &nbsp;•&nbsp; ✓ Suporte em português
+    </p>
+  </div>
+</section>
+
+<!-- ══ NEWSLETTER ══ -->
+<section class="newsletter">
+  <div class="inner">
+    <div class="newsletter-inner rv">
+      <div class="nl-left">
+        <p>Conteúdo Exclusivo</p>
+        <h2>Receba Insights Teológicos Direto no seu E-mail.</h2>
+        <span>Junte-se a +7.000 líderes que recebem conteúdo estratégico e dicas de produtividade ministerial.</span>
+      </div>
+      <div class="nl-form">
+        <input class="nl-input" type="text" placeholder="Seu nome">
+        <input class="nl-input" type="email" placeholder="Seu melhor e-mail">
+        <button class="nl-submit" onclick="this.textContent='✓ Inscrito com sucesso!'">Quero Receber Insights →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ CTA FINAL ══ -->
+<section class="final">
+  <div class="inner" style="text-align:center">
+    <span class="sec-label rv" style="display:block;text-align:center">Pronto para Começar?</span>
+    <h2 class="rv">Recupere Seus Sábados com<br>sua Família. <span class="grad-text">Sem Mão de<br>Sermões.</span></h2>
+    <p class="rv">Junte-se a pastores e líderes que já descobriram como preparar mensagens mais profundas em menos tempo — sem abrir mão da ortodoxia.</p>
+    <div class="final-btns rv">
+      <a href="https://bibliaassist.com" class="btn btn-p">✦ Começar Agora — É Grátis</a>
+      <a href="mailto:contato@bibliaassist.com" class="btn btn-o">Falar com a equipe →</a>
+    </div>
+  </div>
+</section>
+
+<!-- ══ FOOTER ══ -->
+<footer>
+  <div class="fl">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
+      <div class="nico"><div class="ncross"></div></div>
+      <span style="font-size:15px;font-weight:700">BibliaAssist</span>
+    </div>
+    <span class="fc">© 2026 BibliaAssist — Todos os direitos reservados</span>
+    <span class="fc">contato@bibliaassist.com</span>
+  </div>
+  <div class="flinks">
+    <a href="https://bibliaassist.com">Site</a>
+    <a href="https://instagram.com/bibliaassist">Instagram</a>
+    <a href="https://bibliaassist.com/#/privacidade">Privacidade</a>
+    <a href="https://bibliaassist.com/#/termos">Termos</a>
+    <a href="https://bibliaassist.com/#/blog">Blog</a>
+  </div>
+</footer>
+
+<script>
+// ─── PARTÍCULAS ──────────────────────────────────────────────────────────────
+const pc = document.getElementById('particles');
+for(let i=0;i<40;i++){
+  const p=document.createElement('div');
+  p.className='particle';
+  p.style.cssText=`left:${Math.random()*100}%;--dur:${6+Math.random()*10}s;--del:${Math.random()*8}s;width:${1+Math.random()*2}px;height:${1+Math.random()*2}px;opacity:${.2+Math.random()*.4}`;
+  pc.appendChild(p);
+}
+
+// ─── CURSOR ──────────────────────────────────────────────────────────────────
+const cur=document.getElementById('cur'),curR=document.getElementById('curR');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{
+  mx=e.clientX;my=e.clientY;
+  cur.style.cssText=`left:${mx-5}px;top:${my-5}px`;
+});
+(function animR(){
+  rx+=(mx-rx-16)*.1;ry+=(my-ry-16)*.1;
+  curR.style.cssText=`left:${rx}px;top:${ry}px`;
+  requestAnimationFrame(animR);
+})();
+document.querySelectorAll('a,button,.card,.pillar,.tc,.blog-card').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{cur.style.transform='scale(2.5)';curR.style.transform='scale(1.6)';});
+  el.addEventListener('mouseleave',()=>{cur.style.transform='scale(1)';curR.style.transform='scale(1)';});
+});
+
+// ─── NAV SCROLL ──────────────────────────────────────────────────────────────
+const nav=document.getElementById('nav');
+window.addEventListener('scroll',()=>{
+  nav.style.background=window.scrollY>60?'rgba(11,0,26,.96)':'rgba(11,0,26,.6)';
+});
+
+// ─── REVEAL ──────────────────────────────────────────────────────────────────
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach((e,i)=>{
+    if(e.isIntersecting) setTimeout(()=>e.target.classList.add('on'),i*60);
+  });
+},{threshold:.08});
+document.querySelectorAll('.rv,.rv2,.rv3').forEach(el=>obs.observe(el));
+
+// ─── DEMO INTERATIVA ─────────────────────────────────────────────────────────
+function runDemo(){
+  const btn=document.querySelector('.dbtn');
+  const out=document.getElementById('demoOut');
+  const status=document.getElementById('demoStatus');
+  btn.textContent='⏳ Analisando grego original...';
+  btn.disabled=true;
+  out.style.opacity='.3';
+  status.textContent='Processando...';
+  setTimeout(()=>{
+    status.textContent='✓ Esboço completo gerado — João 15:5';
+    out.innerHTML=`
+      <strong>Título: "O Segredo da Vida Frutífera"</strong><br><br>
+      <strong>I. A Declaração Divina (v.5a)</strong><br>
+      <span class="gr">Egō eimi hē ámpelos</span> — "EU SOU a videira." O <em>Ego eimi</em> ecoa as grandes declarações de João. Calvino: <em>"Cristo é a videira da qual os ramos recebem seiva e vida."</em><br><br>
+      <strong>II. A Condição da Frutificação (v.5b)</strong><br>
+      <span class="gr">ho ménōn en emoí</span> — O verbo <em>ménō</em> aparece 11x no cap.15. Spurgeon: <em>"Permanecer não é um ato único, mas uma postura permanente da alma."</em><br><br>
+      <strong>III. A Impotência Fora de Cristo (v.5c)</strong><br>
+      <span class="gr">Choris emoû ou dynasthe poiein oudén</span> — Lloyd-Jones: <em>"A palavra mais humilhante e ao mesmo tempo mais libertadora do evangelho."</em>
+    `;
+    out.style.opacity='1';
+    out.style.transition='opacity .5s';
+    btn.textContent='✦ Gerar Esboço Teológico';
+    btn.disabled=false;
+  },2200);
+}
+
+// ─── SMOOTH SCROLL ──────────────────────────────────────────────────────────
+document.querySelectorAll('a[href^="#"]').forEach(a=>{
+  a.addEventListener('click',e=>{
+    const t=document.querySelector(a.getAttribute('href'));
+    if(t){e.preventDefault();t.scrollIntoView({behavior:'smooth',block:'start'});}
+  });
+});
+</script>
+</body>
+</html>
